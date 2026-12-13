@@ -16,8 +16,9 @@ const PRODUCTS = {
     emoji: "🌍",
     note: "We will send the QR code / activation code to your email.",
     needCard: false,
+    needRegion: true,
     emailPlaceholder: "Enter your email to receive the QR / activation code",
-    cardPlaceholder: "",
+    regionPlaceholder: "Enter the country / region where you will use the eSIM",
     plans: [
       { id:"global-3gb", data:3, days:30, price:6,
         paypal:"https://www.paypal.com/ncp/payment/FF43MZTBQMCKS", speed:"Up to 5G speed", featured:false, active:true },

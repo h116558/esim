@@ -179,8 +179,8 @@ function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); }
 /* ---- Fallback data in case plans.js fails to load (prevents blank page / dead clicks) ---- */
 const FALLBACK_PRODUCTS = {
   global:{ name:"Global Data", nameEn:"Global Data", emoji:"🌍",
-    note:"We will send the QR code / activation code to your email.", needCard:false,
-    emailPlaceholder:"Enter your email", cardPlaceholder:"",
+    note:"We will send the QR code / activation code to your email.", needCard:false, needRegion:true,
+    emailPlaceholder:"Enter your email", regionPlaceholder:"Enter the country / region where you will use the eSIM", cardPlaceholder:"",
     plans:[
       {id:"global-3gb",data:3,days:30,price:6,paypal:"https://www.paypal.com/ncp/payment/FF43MZTBQMCKS",featured:false,active:true},
       {id:"global-5gb",data:5,days:30,price:9,paypal:"https://www.paypal.com/ncp/payment/RB3TWUMZMCPU6",featured:true,active:true},
@@ -264,6 +264,11 @@ function openProduct(key){
           <label>Email *</label>
           <input type="email" id="email-${pl.id}" placeholder="${p.emailPlaceholder||'Your email'}">
         </div>
+        ${p.needRegion?`
+        <div class="field">
+          <label>Country / Region *</label>
+          <input type="text" id="region-${pl.id}" placeholder="${p.regionPlaceholder||'Country / region'}">
+        </div>`:''}
         ${p.needCard?`
         <div class="field">
           <label>9-Digit Card Number *</label>
@@ -308,13 +313,19 @@ function readInputs(key, pl){
   const emailEl=document.getElementById('email-'+pl.id);
   const email=emailEl.value.trim();
   if(!validEmail(email)){ toast('Please enter a valid email'); emailEl.focus(); return null; }
+  let region='';
+  if(p.needRegion){
+    const regionEl=document.getElementById('region-'+pl.id);
+    region=regionEl.value.trim();
+    if(!region){ toast('Please enter the country / region'); regionEl.focus(); return null; }
+  }
   let card='';
   if(p.needCard){
     const cardEl=document.getElementById('card-'+pl.id);
     card=cardEl.value.trim();
     if(!/^\d{9}$/.test(card)){ toast('Please enter a valid 9-digit card number'); cardEl.focus(); return null; }
   }
-  return {email, card};
+  return {email, region, card};
 }
 
 function mountPayment(key, pl){
@@ -334,8 +345,8 @@ function mountPayment(key, pl){
         },
         createOrder(_d, actions){
           const v=readInputs(key, pl);
-          const desc=`eSIM ${planName} | Email:${v.email}`+(v.card?` | Card:${v.card}`:'');
-          const custom=`PLAN=${pl.id}|DATA=${pl.data}GB|DAYS=${pl.days}|PRICE=$${pl.price}|EMAIL=${v.email}|CARD=${v.card||''}`;
+          const desc=`eSIM ${planName} | Email:${v.email}`+(v.region?` | Region:${v.region}`:'')+(v.card?` | Card:${v.card}`:'');
+          const custom=`PLAN=${pl.id}|DATA=${pl.data}GB|DAYS=${pl.days}|PRICE=$${pl.price}|EMAIL=${v.email}|REGION=${v.region||''}|CARD=${v.card||''}`;
           return actions.order.create({
             purchase_units:[{
               description: desc.slice(0,127),
@@ -370,7 +381,7 @@ function buyLink(key,planId){
   const v=readInputs(key, pl);
   if(!v) return;
   window.open(pl.paypal,'_blank');
-  toast('Payment page opened. Please write your email'+(p.needCard?' and card number':'')+' in the PayPal note.');
+  toast('Payment page opened. Please write your email'+(p.needRegion?' and country/region':'')+(p.needCard?' and card number':'')+' in the PayPal note.');
 }
 
 renderFAQ();

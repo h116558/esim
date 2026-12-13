@@ -67,7 +67,6 @@
                 font-size:14px; outline:none; }
   .field input:focus{ border-color:var(--green); }
 
-  /* PayPal 按钮容器 */
   .paypal-btn-box{ margin-top:6px; min-height:40px; }
   .buy-btn{ width:100%; border:none; background:var(--red); color:#fff; font-size:15px; font-weight:800;
             padding:13px; border-radius:12px; cursor:pointer; position:relative; }
@@ -105,65 +104,67 @@
 
   .success-box{ background:#e9f9f1; border:1px solid #b7ebd0; border-radius:12px; padding:14px;
                 font-size:13px; color:#1f7a55; text-align:center; font-weight:600; }
+
+  .err-box{ background:#ffecec; border:1px solid #ffcaca; color:#c0392b; border-radius:12px;
+            padding:12px 14px; margin:0 2px 14px; font-size:13px; }
 </style>
 </head>
 <body>
 
 <div class="hero">
   <h1>eSIM Data Plans</h1>
-  <p>Affordable plans. Your pocket-sized data for every journey.</p>
+  <p>Affordable data for every journey. No physical SIM needed.</p>
   <div class="badges">
-    <span class="badge">No SIM</span>
-    <span class="badge">Easy Connection</span>
+    <span class="badge">No SIM Card</span>
+    <span class="badge">Easy Setup</span>
     <span class="badge">Instant Activation</span>
   </div>
 </div>
 
 <div class="wrap">
-  <!-- ===== 商品列表页 ===== -->
+  <!-- ===== Product list ===== -->
   <div id="productList">
-    <div class="sec-title">📦 选择商品</div>
+    <div class="sec-title">📦 Choose a Product</div>
     <div class="prod-grid">
       <div class="prod-card global" onclick="openProduct('global')">
         <div class="thumb">🌍</div>
         <div class="info">
-          <h3>全球流量</h3>
-          <div class="from">$6.00 起</div>
-          <div class="enter">点击查看详情 ›</div>
+          <h3>Global Data</h3>
+          <div class="from">From $6.00</div>
+          <div class="enter">View details ›</div>
         </div>
       </div>
       <div class="prod-card usa" onclick="openProduct('usa')">
         <div class="thumb">🇺🇸</div>
         <div class="info">
-          <h3>美国流量</h3>
-          <div class="from">$6.00 起</div>
-          <div class="enter">点击查看详情 ›</div>
+          <h3>USA Data</h3>
+          <div class="from">From $6.00</div>
+          <div class="enter">View details ›</div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ===== 商品详情页(动态生成) ===== -->
+  <!-- ===== Product detail (generated) ===== -->
   <div class="detail" id="detail"></div>
 
-  <!-- ===== FAQ(通用) ===== -->
-  <div class="sec-title">❓ 常见问题</div>
+  <!-- ===== FAQ ===== -->
+  <div class="sec-title">❓ FAQ</div>
   <div class="faq" id="faqBox"></div>
 
   <div class="foot">
-    © 2026 eSIM Store · 数字商品一经交付不退，未激活/充值失败可退<br>
-    <a href="#">退款政策</a> · <a href="#">隐私政策</a> · <a href="#">联系我们</a>
+    © 2026 eSIM Store · Digital goods are non-refundable once delivered. Refundable if not activated / activation failed.<br>
+    <a href="#">Refund Policy</a> · <a href="#">Privacy Policy</a> · <a href="#">Contact Us</a>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<!-- ===== PayPal 配置区 ===== -->
+<!-- ===== PayPal config ===== -->
 <script>
-  /* ★★★ 你的 PayPal Client ID（生产/Live）★★★ */
+  /* ★★★ Your PayPal Client ID (Live) ★★★ */
   const PAYPAL_CLIENT_ID = "BAAmpQx9r0rGrHgDMxloVju_YvGlgs-iE9ZfgHfES3VQyuPgPrxxwgwAGqogpfBRqRElrQqb8m6sOUSQzE";
 </script>
-<!-- PayPal SDK（按钮模式）。若该 ID 不能用于交易，页面会自动回退到付款链接 -->
 <script src="https://www.paypal.com/sdk/js?client-id=BAAmpQx9r0rGrHgDMxloVju_YvGlgs-iE9ZfgHfES3VQyuPgPrxxwgwAGqogpfBRqRElrQqb8m6sOUSQzE&currency=USD&intent=capture"></script>
 
 <script src="plans.js"></script>
@@ -175,20 +176,67 @@ function toast(msg){
 }
 function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); }
 
+/* ---- Fallback data in case plans.js fails to load (prevents blank page / dead clicks) ---- */
+const FALLBACK_PRODUCTS = {
+  global:{ name:"Global Data", nameEn:"Global Data", emoji:"🌍",
+    note:"We will send the QR code / activation code to your email.", needCard:false,
+    emailPlaceholder:"Enter your email", cardPlaceholder:"",
+    plans:[
+      {id:"global-3gb",data:3,days:30,price:6,paypal:"https://www.paypal.com/ncp/payment/FF43MZTBQMCKS",featured:false,active:true},
+      {id:"global-5gb",data:5,days:30,price:9,paypal:"https://www.paypal.com/ncp/payment/RB3TWUMZMCPU6",featured:true,active:true},
+      {id:"global-10gb",data:10,days:30,price:16,paypal:"",featured:false,active:true},
+      {id:"global-20gb",data:20,days:30,price:28,paypal:"https://www.paypal.com/ncp/payment/RJZ4FDMJBD3SA",featured:false,active:true}
+    ]},
+  usa:{ name:"USA Data", nameEn:"USA Data", emoji:"🇺🇸",
+    note:"Please provide your 9-digit card number and email.", needCard:true,
+    emailPlaceholder:"Enter your email", cardPlaceholder:"Enter your 9-digit card number",
+    plans:[
+      {id:"usa-3gb",data:3,days:30,price:6,paypal:"",featured:false,active:true},
+      {id:"usa-5gb",data:5,days:30,price:9,paypal:"",featured:true,active:true},
+      {id:"usa-10gb",data:10,days:30,price:16,paypal:"",featured:false,active:true},
+      {id:"usa-20gb",data:20,days:30,price:28,paypal:"",featured:false,active:true}
+    ]}
+};
+const FALLBACK_HOW=[
+  {step:1,title:"Buy a Plan",desc:"Choose a data plan and complete payment"},
+  {step:2,title:"Install eSIM",desc:"Scan the QR code or enter the activation code"},
+  {step:3,title:"Start Using",desc:"Turn on Data Roaming when you arrive"}
+];
+const FALLBACK_FAQ=[
+  {q:"How do I know if my phone supports eSIM?",
+   a:"Dial *#06# — if a page with EID shows up, it usually supports eSIM. Or go to Settings > Cellular and look for \"Add eSIM\". Make sure the device is carrier-unlocked. Most China mainland phones do NOT support eSIM."},
+  {q:"How is the validity period calculated?",
+   a:"It starts when the eSIM first connects to the local carrier network at the destination. Installing early does not reduce days, and turning it off does not pause the timer."},
+  {q:"When should I install the eSIM?",
+   a:"Install 1–2 days before departure over Wi-Fi. After arrival, turn on Data Roaming to activate. Each eSIM can usually be installed only once — do NOT delete it after installing."},
+  {q:"What is an eSIM?",
+   a:"An eSIM is a digital SIM built into your device chip. No physical SIM swap needed — set up via QR code or activation code and connect to local data on arrival."}
+];
+
+const DATA = {
+  products: (typeof PRODUCTS!=='undefined' && PRODUCTS) ? PRODUCTS : FALLBACK_PRODUCTS,
+  how: (typeof HOW_TO_USE!=='undefined' && HOW_TO_USE) ? HOW_TO_USE : FALLBACK_HOW,
+  faqs: (typeof FAQS!=='undefined' && FAQS) ? FAQS : FALLBACK_FAQ
+};
+
 function renderFAQ(){
-  document.getElementById('faqBox').innerHTML=FAQS.map(f=>`
-    <div class="faq-item" onclick="this.classList.toggle('open')">
-      <div class="faq-q">${f.q}<span class="arrow">+</span></div>
-      <div class="faq-a"><p>${f.a}</p></div>
-    </div>`).join('');
+  const box=document.getElementById('faqBox');
+  if(!box) return;
+  try{
+    box.innerHTML=DATA.faqs.map(f=>`
+      <div class="faq-item" onclick="this.classList.toggle('open')">
+        <div class="faq-q">${f.q}<span class="arrow">+</span></div>
+        <div class="faq-a"><p>${f.a}</p></div>
+      </div>`).join('');
+  }catch(e){ console.warn('FAQ render failed',e); box.innerHTML=''; }
 }
 
 function renderHowTo(){
   return `
   <div class="how">
-    <div class="sec-title" style="margin:4px 0 12px;">📖 使用方法</div>
+    <div class="sec-title" style="margin:4px 0 12px;">📖 How to Use</div>
     <div class="steps">
-      ${HOW_TO_USE.map(s=>`
+      ${DATA.how.map(s=>`
         <div class="step">
           <div class="num">${s.step}</div>
           <div class="txt"><h4>${s.title}</h4><p>${s.desc}</p></div>
@@ -198,47 +246,56 @@ function renderHowTo(){
 }
 
 function openProduct(key){
-  const p=PRODUCTS[key];
-  const plans=p.plans.filter(x=>x.active);
-  const plansHTML=plans.map(pl=>`
-    <div class="plan ${pl.featured?'featured':''}">
-      ${pl.featured?'<span class="pop">最受欢迎</span>':''}
-      <h3>${pl.data}GB · ${pl.days} 天</h3>
-      <div class="carrier">${p.nameEn} Data Package</div>
-      <div class="specs">
-        <div class="col"><div class="val">${pl.data}GB</div><div class="lab">总量</div></div>
-        <div class="col"><div class="val">${pl.days}</div><div class="lab">有效期</div></div>
-        <div class="col"><div class="val price">$${pl.price}</div><div class="lab">金额</div></div>
-      </div>
-      <div class="field">
-        <label>邮箱 *</label>
-        <input type="email" id="email-${pl.id}" placeholder="${p.emailPlaceholder}">
-      </div>
-      ${p.needCard?`
-      <div class="field">
-        <label>9 位数卡号 *</label>
-        <input type="text" id="card-${pl.id}" placeholder="请输入 9 位数卡号" maxlength="9" inputmode="numeric">
-      </div>`:''}
-      <div class="paypal-btn-box" id="pp-${pl.id}"></div>
-      <div class="pay-hint">🔒 安全支付 · 支付成功后二维码/激活码发到您的邮箱</div>
-    </div>`).join('');
+  try{
+    const p=DATA.products[key];
+    if(!p){ toast('Product not found'); return; }
+    const plans=(p.plans||[]).filter(x=>x.active);
+    const plansHTML=plans.map(pl=>`
+      <div class="plan ${pl.featured?'featured':''}">
+        ${pl.featured?'<span class="pop">Most Popular</span>':''}
+        <h3>${pl.data}GB · ${pl.days} Days</h3>
+        <div class="carrier">${p.nameEn} Data Plan</div>
+        <div class="specs">
+          <div class="col"><div class="val">${pl.data}GB</div><div class="lab">Data</div></div>
+          <div class="col"><div class="val">${pl.days}</div><div class="lab">Validity</div></div>
+          <div class="col"><div class="val price">$${pl.price}</div><div class="lab">Price</div></div>
+        </div>
+        <div class="field">
+          <label>Email *</label>
+          <input type="email" id="email-${pl.id}" placeholder="${p.emailPlaceholder||'Your email'}">
+        </div>
+        ${p.needCard?`
+        <div class="field">
+          <label>9-Digit Card Number *</label>
+          <input type="text" id="card-${pl.id}" placeholder="${p.cardPlaceholder||'9-digit card number'}" maxlength="9" inputmode="numeric">
+        </div>`:''}
+        <div class="paypal-btn-box" id="pp-${pl.id}"></div>
+        <div class="pay-hint">🔒 Secure payment · QR / activation code will be sent to your email</div>
+      </div>`).join('');
 
-  document.getElementById('detail').innerHTML=`
-    <div class="back" onclick="closeProduct()">‹ 返回商品列表</div>
-    <div class="detail-head">
-      <div class="emoji">${p.emoji}</div>
-      <h2>${p.name}</h2>
-    </div>
-    <div class="note-box">📩 下单备注：<b>${p.note}</b></div>
-    ${plansHTML}
-    ${renderHowTo()}
-  `;
-  document.getElementById('productList').style.display='none';
-  document.getElementById('detail').classList.add('show');
-  window.scrollTo(0,0);
+    document.getElementById('detail').innerHTML=`
+      <div class="back" onclick="closeProduct()">‹ Back to products</div>
+      <div class="detail-head">
+        <div class="emoji">${p.emoji}</div>
+        <h2>${p.name}</h2>
+      </div>
+      <div class="note-box">📩 Note: <b>${p.note}</b></div>
+      ${plansHTML}
+      ${renderHowTo()}
+    `;
+    document.getElementById('productList').style.display='none';
+    document.getElementById('detail').classList.add('show');
+    window.scrollTo(0,0);
 
-  // 挂载支付按钮（优先 PayPal 按钮，失败则回退付款链接）
-  plans.forEach(pl=>mountPayment(key, pl));
+    plans.forEach(pl=>mountPayment(key, pl));
+  }catch(e){
+    console.error('openProduct error',e);
+    document.getElementById('detail').innerHTML=`
+      <div class="back" onclick="closeProduct()">‹ Back to products</div>
+      <div class="err-box">Sorry, something went wrong loading this product. Please refresh and try again.</div>`;
+    document.getElementById('productList').style.display='none';
+    document.getElementById('detail').classList.add('show');
+  }
 }
 function closeProduct(){
   document.getElementById('detail').classList.remove('show');
@@ -246,39 +303,36 @@ function closeProduct(){
   window.scrollTo(0,0);
 }
 
-/* 读取并校验某个套餐填的邮箱/卡号 */
 function readInputs(key, pl){
-  const p=PRODUCTS[key];
+  const p=DATA.products[key];
   const emailEl=document.getElementById('email-'+pl.id);
   const email=emailEl.value.trim();
-  if(!validEmail(email)){ toast('请填写有效的邮箱'); emailEl.focus(); return null; }
+  if(!validEmail(email)){ toast('Please enter a valid email'); emailEl.focus(); return null; }
   let card='';
   if(p.needCard){
     const cardEl=document.getElementById('card-'+pl.id);
     card=cardEl.value.trim();
-    if(!/^\d{9}$/.test(card)){ toast('请填写正确的 9 位数卡号'); cardEl.focus(); return null; }
+    if(!/^\d{9}$/.test(card)){ toast('Please enter a valid 9-digit card number'); cardEl.focus(); return null; }
   }
   return {email, card};
 }
 
-/* 给每个套餐挂载支付按钮 */
 function mountPayment(key, pl){
   const box=document.getElementById('pp-'+pl.id);
   if(!box) return;
-  const p=PRODUCTS[key];
+  const p=DATA.products[key];
   const planName=`${p.nameEn} ${pl.data}GB/${pl.days}days`;
 
-  // PayPal SDK 可用 → 渲染按钮（邮箱/卡号自动进订单）
   if(window.paypal && paypal.Buttons){
     try{
       paypal.Buttons({
         style:{ layout:'vertical', size:'responsive', shape:'rect', color:'gold', label:'paypal' },
-        onClick(_data, actions){
+        onClick(_d, actions){
           const v=readInputs(key, pl);
           if(!v) return actions.reject();
           return actions.resolve();
         },
-        createOrder(_data, actions){
+        createOrder(_d, actions){
           const v=readInputs(key, pl);
           const desc=`eSIM ${planName} | Email:${v.email}`+(v.card?` | Card:${v.card}`:'');
           const custom=`PLAN=${pl.id}|DATA=${pl.data}GB|DAYS=${pl.days}|PRICE=$${pl.price}|EMAIL=${v.email}|CARD=${v.card||''}`;
@@ -290,38 +344,33 @@ function mountPayment(key, pl){
             }]
           });
         },
-        onApprove(_data, actions){
+        onApprove(_d, actions){
           return actions.order.capture().then(()=>{
-            box.innerHTML='<div class="success-box">✅ 支付成功！二维码/激活码将发送到您的邮箱</div>';
-            toast('支付成功，请查收邮箱');
+            box.innerHTML='<div class="success-box">✅ Payment successful! The QR / activation code will be sent to your email.</div>';
+            toast('Payment successful. Please check your email.');
           });
         },
-        onError(err){
-          console.error('PayPal error', err);
-          toast('支付出错，请重试或联系卖家');
-        }
+        onError(err){ console.error('PayPal error',err); toast('Payment error. Please retry or contact us.'); }
       }).render('#pp-'+pl.id);
       return;
-    }catch(e){ console.warn('PayPal 按钮渲染失败，回退链接', e); }
+    }catch(e){ console.warn('PayPal button render failed, fallback to link',e); }
   }
 
-  // 回退：SDK 不可用/ID 不能交易 → 用付款链接跳转
   if(pl.paypal){
     box.innerHTML=`<button class="buy-btn" onclick="buyLink('${key}','${pl.id}')">Purchase Now →</button>`;
   }else{
-    box.innerHTML=`<button class="buy-btn disabled" disabled>暂未开通</button>`;
+    box.innerHTML=`<button class="buy-btn disabled" disabled>Not available yet</button>`;
   }
 }
 
-/* 链接回退模式 */
 function buyLink(key,planId){
-  const p=PRODUCTS[key];
+  const p=DATA.products[key];
   const pl=p.plans.find(x=>x.id===planId);
-  if(!pl.paypal){ toast('该套餐卖家尚未设置付款链接'); return; }
+  if(!pl.paypal){ toast('This plan is not available yet'); return; }
   const v=readInputs(key, pl);
   if(!v) return;
   window.open(pl.paypal,'_blank');
-  toast('已打开付款页，请在 PayPal 备注里填上您的邮箱'+(p.needCard?'和卡号':''));
+  toast('Payment page opened. Please write your email'+(p.needCard?' and card number':'')+' in the PayPal note.');
 }
 
 renderFAQ();
